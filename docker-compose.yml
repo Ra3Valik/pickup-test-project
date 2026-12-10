@@ -10,13 +10,23 @@ x-shop-template: &shop-base
     - DB_DATABASE=${DB_DATABASE}
     - DB_USERNAME=${DB_USERNAME}
     - DB_PASSWORD=${DB_PASSWORD}
+    - RABBITMQ_HOST=rabbit-mq
+    - RABBITMQ_PORT=5672
+    - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
+    - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
+    - REDIS_HOST=redis
+    - REDIS_PORT=6379
+    - SESSION_DRIVER=redis
+    - QUEUE_CONNECTION=redis
   env_file:
     - ./shop/.env
   depends_on:
     mysql:
       condition: service_healthy
     redis:
-      condition: service_started
+      condition: service_healthy
+    rabbit-mq:
+      condition: service_healthy
 
 services:
   shop:
@@ -62,6 +72,11 @@ services:
 
   redis:
     image: redis:7-alpine
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   rabbit-mq:
     image: rabbitmq:4.4.1-management-alpine
@@ -74,6 +89,11 @@ services:
       - "5672:5672"
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
   mysql:
