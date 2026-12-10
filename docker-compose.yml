@@ -52,6 +52,7 @@ services:
     volumes:
       - ./shop/public:/var/www/html/public:ro
       - ./infra/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./shop/storage/app/public:/var/www/html/storage/app/public:ro
     depends_on: [ shop, reverb ]
 
   mysql:
